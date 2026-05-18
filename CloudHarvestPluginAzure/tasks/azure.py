@@ -1,7 +1,6 @@
-from CloudHarvestCoreTasks.dataset import WalkableDict
+# from CloudHarvestCoreTasks.dataset import WalkableDict
 from CloudHarvestCoreTasks.tasks import BaseTask
 from CloudHarvestCorePluginManager.decorators import register_definition
-from azure.mgmt.resourcegraph.models import QueryRequest
 
 
 @register_definition(name='azure', category='task')
