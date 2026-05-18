@@ -19,20 +19,24 @@ harvest:
       - azure:
           name: Get databases
           description: Retrieve Azure Databases for MySQL Flexible Servers
-          command: "azure.mgmt.mysqlflexibleservers:MySQLManagementClient.servers.list_by_resource_group"
-          arguments:
-            resource_group_name: var.resource_group_name
+          service: dbformysql
+#          type: flexibleservers    # expected inheritance from filename
           result_as: mysql_flexible_servers
 
       - azure:
           name: Get databases
           description: Retrieve Azure Databases for PostgreSQL Flexible Servers
-          command: "azure.mgmt.postgresflexibleservers:PostgreSQLManagementClient.servers.list_by_resource_group"
-          arguments:
-            resource_group_name: var.resource_group_name
+          service: dbforpostgres
           result_as: postgresql_flexible_servers
 
-
+      - dataset:
+          name: combine data
+          description: Combine MySQL and PostgreSQL Flexible Server data into a single dataset
+          data: var.mysql_flexible_servers
+          stages:
+            - add_records:
+                records: var.postgresql_flexible_servers
+          result_as: result
 
     # tasks to collect a single cluster
     single:
