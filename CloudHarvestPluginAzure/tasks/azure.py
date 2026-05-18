@@ -8,6 +8,7 @@ from azure.mgmt.resourcegraph.models import QueryRequest
 class AzureTask(BaseTask):
 
     def __init__(self,
+                 command: str = None,
                  service: str = None,
                  type: str = None,
                  account: str = None,
@@ -22,6 +23,7 @@ class AzureTask(BaseTask):
         Constructs all the necessary attributes for the AzureTask object.
 
         Args:
+            command (str, optional): Overrides the default query based on service, type, and subscription_id. Defaults to None.
             service (str, optional): The Azure service to interact with (e.g., 's3', 'ec2'). If not specified, the default is pulled from the task chain variables.
             type (str, optional): The type of the Azure service (e.g., 's3', 'ec2'). If not specified, the default is pulled from the task chain variables.
             account (str, optional): The Azure number to use for the session. If not specified, the default is pulled from the task chain variables.
@@ -40,6 +42,7 @@ class AzureTask(BaseTask):
         self.region = region or self.task_chain.variables.get('region')     # Azure "location"
 
         # azure sdk configuration
+        self.command = command
         self.max_retries = max_retries
 
         # Output manipulation
@@ -71,6 +74,7 @@ class AzureTask(BaseTask):
 
         # Execute the Azure query
         result = query_azure(
+            command=self.command,
             service=self.service,
             service_type=self.type,
             account=self.account,
@@ -102,6 +106,7 @@ class AzureTask(BaseTask):
 
 
 def query_azure(
+        command: str,
         service: str,
         service_type: str,
         account: str,
@@ -112,6 +117,7 @@ def query_azure(
     Queries Azure for the specified service and command.
 
     Arguments
+        command (str): The Azure query to execute. This can be a custom query or a default query based on the service, type, and subscription_id.
         service (str): The Azure subscription_id to query.
         service_type (str): The Azure resource type to query.
         account (str): The Azure subscription_id to query.
@@ -149,15 +155,24 @@ def query_azure(
             skip_token = None
             while True:
                 # Build the query
-                query = QueryRequest(
-                    query=f"resources | where"
-                          f" type == 'microsoft.{service}/{service_type}'"
-                          f" location == '{region}'"
-                          f" subscriptionId == '{account}'",
-                    options=QueryRequestOptions(
-                        skip_token=skip_token,
+                if command:
+                    query = QueryRequest(
+                        query=command,
+                        options=QueryRequestOptions(
+                            skip_token=skip_token,
+                        )
                     )
-                )
+
+                else:
+                    query = QueryRequest(
+                        query=f"resources | where"
+                              f" type == 'microsoft.{service}/{service_type}'"
+                              f" location == '{region}'"
+                              f" subscriptionId == '{account}'",
+                        options=QueryRequestOptions(
+                            skip_token=skip_token,
+                        )
+                    )
 
                 pagination_result = client.resources(query).as_dict()
                 result.append(pagination_result.get('data'))
