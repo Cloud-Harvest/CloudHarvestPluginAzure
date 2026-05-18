@@ -167,8 +167,8 @@ def query_azure(
                     query = QueryRequest(
                         query=f"resources "
                               f" | where type == 'microsoft.{service}/{service_type}'"
-                              f"   location == '{region}'"
-                              f"   subscriptionId == '{account}'",
+                              f"   and location == '{region}'"
+                              f"   and subscriptionId == '{account}'",
                         options=QueryRequestOptions(
                             skip_token=skip_token,
                         )
