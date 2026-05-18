@@ -9,7 +9,9 @@ report:
         name: Retrieve information on Azure resource groups
         command: |
           resources
-          | where isnotempty(location)
+          | where 
+              isnotempty(location)
+              and subscriptionId == 'var.account'
           | summarize by location
           | order by location asc
         result_as: azure_regions
