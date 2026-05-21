@@ -2,7 +2,7 @@ report:
   name: reports.azure.regions
   description: Generates a list of all regions with deployed resources in Azure.
   headers:
-    - location
+    - Location
 
   tasks:
     - azure:
@@ -22,3 +22,4 @@ report:
         result_as: result
         filters: '.*'
         stages:
+          - title_keys:
