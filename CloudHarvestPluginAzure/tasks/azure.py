@@ -128,7 +128,7 @@ def query_azure(
     Returns:
         Any: The result of the Azure query.
     """
-    from azure.identity import DefaultAzureCredential
+    from CloudHarvestPluginAzure.credentials import get_credential
     from azure.mgmt.resourcegraph import ResourceGraphClient
     from azure.mgmt.resourcegraph.models import QueryRequest, QueryRequestOptions, QueryResponse
     max_retries = max_retries or 10
@@ -138,7 +138,7 @@ def query_azure(
 
     # Initialize the result dictionary.
     result = []
-    client = ResourceGraphClient(DefaultAzureCredential())
+    client = ResourceGraphClient(get_credential())
 
     # Start a loop to execute the command
     while True:

@@ -30,21 +30,7 @@ class CachedSubscriptions:
         by_resource_group_results = {}
         by_resource_group_location_results = {}
 
-        # Determine the credential model to use.
-        from CloudHarvestCoreTasks.environment import Environment
-        if Environment.get('platforms.azure.credentials_source') == 'file' and Environment.get('platforms.azure.credentials_file'):
-            logger.debug(f'Source Azure credentials from {Environment.get("platforms.azure.credentials_file")}.')
-
-            # Read the credentials file and return the profile
-            credential = MsalFileCredential(
-                credential_file=Environment.get('platforms.azure.credentials_file'),
-                client_id=Environment.get('platforms.azure.client_id')
-            )
-
-        else:
-            logger.debug('Source Azure credentials from environment.')
-            # Use the default credential chain
-            credential = DefaultAzureCredential()
+        credential = get_credential()
 
         # Generate a list of subscriptions using the local credentials
         # IDE note: DefaultAzureCredential() is sometimes highlighted as being an incompatible credential for the
@@ -160,3 +146,28 @@ class MsalFileCredential:
             return AccessToken(result['access_token'], int(result.get('expires_in', 3600) + time()))
 
         raise Exception(f'Failed to acquire token from {self.credential_file}')
+
+
+def get_credential():
+    """
+        Retrieves Azure credentials based on the configuration in the environment. It supports both file-based and
+        environment-based credentials.
+    Returns: An Azure credential object that can be used to authenticate with Azure services.
+    """
+
+    from CloudHarvestCoreTasks.environment import Environment
+    if Environment.get('platforms.azure.credentials_source') == 'file' and Environment.get('platforms.azure.credentials_file'):
+        logger.debug(f'Source Azure credentials from {Environment.get("platforms.azure.credentials_file")}.')
+
+        # Read the credentials file and return the profile
+        credential = MsalFileCredential(
+            credential_file=Environment.get('platforms.azure.credentials_file'),
+            client_id=Environment.get('platforms.azure.client_id')
+        )
+
+    else:
+        logger.debug('Source Azure credentials from environment.')
+        # Use the default credential chain
+        credential = DefaultAzureCredential()
+
+    return credential
