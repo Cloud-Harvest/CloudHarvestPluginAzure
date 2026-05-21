@@ -6,6 +6,9 @@ from azure.mgmt.subscription.models import Subscription
 from azure.mgmt.resource import ResourceManagementClient
 from msal import SerializableTokenCache, PublicClientApplication
 
+from logging import getLogger
+logger = getLogger('harvest')
+
 
 class CachedSubscriptions:
     # We effectively create three indexes of information for quick lookup: subscriptions, resource groups,
@@ -30,13 +33,16 @@ class CachedSubscriptions:
         # Determine the credential model to use.
         from CloudHarvestCoreTasks.environment import Environment
         if Environment.get('platforms.azure.credentials_source') == 'file' and Environment.get('platforms.azure.credentials_file'):
+            logger.debug(f'Source Azure credentials from {Environment.get("platforms.azure.credentials_file")}.')
+
             # Read the credentials file and return the profile
             credential = MsalFileCredential(
-                credential_file=Environment.get('platforms.azure.credentials_source'),
+                credential_file=Environment.get('platforms.azure.credentials_file'),
                 client_id=Environment.get('platforms.azure.client_id')
             )
 
         else:
+            logger.debug('Source Azure credentials from environment.')
             # Use the default credential chain
             credential = DefaultAzureCredential()
 
