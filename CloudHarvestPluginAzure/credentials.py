@@ -136,7 +136,10 @@ class MsalFileCredential:
     def get_token(self, *scopes, **kwargs):
         accounts = self.app.get_accounts()
         if not accounts:
-            raise Exception(f'No accounts found in {self.credential_file}')
+            # See what is inside the cache for the client_id
+            import msal
+            all_accounts = self.cache.search(msal.TokenCache.CredentialType.ACCOUNT)
+            raise Exception(f'No accounts found in {self.credential_file} for client_id {self.client_id}. Cache contents: {[acc.get("username") for acc in all_accounts]}.')
 
         result = self.app.acquire_token_silent(list(scopes), account=accounts[0])
 
@@ -145,7 +148,7 @@ class MsalFileCredential:
             from time import time
             return AccessToken(result['access_token'], int(result.get('expires_in', 3600) + time()))
 
-        raise Exception(f'Failed to acquire token from {self.credential_file}')
+        raise Exception(f'Failed to acquire token from {self.credential_file} cache.')
 
 
 def get_credential():
