@@ -21,3 +21,4 @@ report:
         data: var.azure_regions
         result_as: result
         filters: '.*'
+        stages:
