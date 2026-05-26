@@ -2,7 +2,7 @@ report:
   name: reports.azure.regions
   description: Generates a list of all regions with deployed resources in Azure.
   headers:
-    - Location
+    - Region
 
   tasks:
     - azure:
@@ -11,8 +11,7 @@ report:
           resources
           | where 
               isnotempty(location)
-              and subscriptionId == 'var.account'
-          | summarize by location
+          | summarize by subscriptionId, location
           | order by location asc
         result_as: azure_regions
 
@@ -22,4 +21,7 @@ report:
         result_as: result
         filters: '.*'
         stages:
-          - title_keys:
+          - rename_keys:
+              mapping:
+                location: Region
+                subscriptionId: Account
