@@ -26,7 +26,7 @@ harvest:
       - azure:
           name: Get databases
           description: Retrieve Azure Databases for PostgreSQL Flexible Servers
-          service: dbforpostgres
+          service: dbforpostgresql
           result_as: postgresql_flexible_servers
 
       - dataset:
