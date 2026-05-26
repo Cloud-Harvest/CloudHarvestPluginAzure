@@ -10,7 +10,6 @@ report:
     - Name
     - Version
     - State
-    - Created
 
   tasks:
     - mongo:
@@ -18,9 +17,8 @@ report:
         silo: harvest-core
         collection: azure.databases.flexibleservers
         filters: '.*'
-
         arguments:
-        pipeline:
+          pipeline:
             - $project:
                 Active: "$Harvest.Active"
                 Account: "$Harvest.Account"
@@ -29,8 +27,7 @@ report:
                 Name: "$name"
                 Version:
                   $concat:
-                    - "$version"
+                    - "$properties.version"
                     - "."
-                    - "$minorVersion"
-                State: "$state"
-                Created: "$created"
+                    - "$properties.minorVersion"
+                State: "$properties.state"
