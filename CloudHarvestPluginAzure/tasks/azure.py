@@ -189,7 +189,7 @@ def query_azure(
         # Retry throttling or request errors, but raise others
         except Exception as e:
             # If the error is due to throttling, sleep for a while and then retry
-            if any(error_code in '-'.join(e.args) for error_code in ('Throttling', 'TooManyRequestsException')):
+            if any(error_code in '-'.join(e.args) for error_code in ('Throttling', 'TooManyRequestsException', 'RateLimit')):
                 from time import sleep
                 sleep(2 * attempt)
 
