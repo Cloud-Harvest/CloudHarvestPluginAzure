@@ -11,7 +11,7 @@ report:
           resources
           | where 
               isnotempty(location)
-          | summarize by subscriptionId, location
+          | summarize by location
           | order by location asc
         result_as: azure_regions
 
