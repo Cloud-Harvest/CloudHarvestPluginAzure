@@ -1,7 +1,7 @@
 harvest:
   name: services.azure.databases.flexibleservers
   description: Retrieve information about Azure Database for MySQL and PostgreSQL Flexible Servers
-  unique_identifier_keys: DBInstanceArn
+  unique_identifier_keys: id
 
 #  indexes:
 #    - keys: DBInstanceIdentifier
